@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Competition - Java</title>
+<link rel="icon" href="projectlogo.jpg" type="image/x-icon" />
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f9f9;
+    margin: 0; padding: 30px;
+    display: flex; justify-content: center;
+  }
+  .quiz-container {
+    max-width: 700px;
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #222;
+  }
+  .progress-bar {
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    height: 18px;
+  }
+  .progress {
+    background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+    width: 0%;
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+  #question {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: #333;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .option {
+    background: #f5f5f5;
+    border: 2px solid #ccc;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+  .option:hover:not(.disabled):not(.correct):not(.wrong) {
+    background: #e0f7fa;
+    border-color: #00bcd4;
+  }
+  .option.correct {
+    background-color: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+    cursor: default;
+  }
+  .option.wrong {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+    cursor: default;
+  }
+  .option.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: background-color 0.2s ease;
+  }
+  #prev-btn {
+    background-color: #f06292;
+    color: white;
+  }
+  #prev-btn:hover:enabled {
+    background-color: #ec407a;
+  }
+  #prev-btn:disabled {
+    background-color: #f9b8cc;
+    cursor: not-allowed;
+  }
+  #next-btn {
+    background-color: #42a5f5;
+    color: white;
+  }
+  #next-btn:hover:enabled {
+    background-color: #2196f3;
+  }
+  #next-btn:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #score-container {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #388e3c;
+  }
+
+  /* Certificate button styles */
+  #certificate-btn {
+    background-color: #4caf50;
+    color: white;
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-block;
+    transition: background-color 0.3s ease;
+  }
+  #certificate-btn:hover {
+    background-color: #45a049;
+  }
+  /* Center the new button container */
+  .certificate-button-container {
+    text-align: center;
+    margin-top: 20px;
+    display: none; /* Hidden initially */
+  }
+</style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Competition - Android Programming</h1>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="buttons">
+      <button id="prev-btn" disabled>Previous</button>
+      <button id="next-btn" disabled>Next</button>
+    </div>
+    <div id="score-container" style="display:none;"></div>
+
+    <!-- Certificate Button Container -->
+    <div class="certificate-button-container" id="certificate-container">
+      <button id="certificate-btn">Get Your Certificate</button>
+    </div>
+  </div>
+
+<script>
+  const quizData = [
+    { q: "Q1. What is the base class for all activities in Android?", options: ["Context", "AppCompatActivity", "Activity", "View"], answer: 2 },
+    { q: "Q2. An Intent is used to ______ between components.", options: ["store data", "draw UI", "communicate", "compile"], answer: 2 },
+    { q: "Q3. An Android app must have at least one activity defined in the manifest file.", options: ["True", "False"], answer: 0 },
+    { q: "Q4. You want to navigate from MainActivity to SecondActivity. What do you use?", options: ["Handler", "Intent", "ViewModel", "Service"], answer: 1 },
+    { q: "Q5. What does Logcat display in Android Studio?", options: ["XML layouts", "Java compiler errors only", "Runtime logs and system messages", "Manifest contents"], answer: 2 },
+    { q: "Q6. Which method is used to retrieve data passed via an Intent in Android?", options: ["getData()", "getExtras()", "getIntentData()", "receiveData()"], answer: 1 },
+    { q: "Q7. What will the following code print in Logcat?\n\nString name = \"Android\";\nLog.d(\"TAG\", name.substring(1, 4));", options: ["And", "ndr", "roi", "ndrd"], answer: 1 },
+    { q: "Q8. The layout file for an Android UI is written in ______.", options: ["Java", "XML", "Kotlin", "HTML"], answer: 1 },
+    { q: "Q9. Fragments can be reused in multiple activities.", options: ["True", "False"], answer: 0 },
+    { q: "Q10. Which lifecycle method is guaranteed to be called before an activity is destroyed?", options: ["onPause()", "onStop()", "onDestroy()", "onSaveInstanceState()"], answer: 3 },
+    { q: "Q11. You have a long-running task like file download. What should you use to perform it without blocking the UI?", options: ["Handler", "AsyncTask (Deprecated)", "Main Thread", "BroadcastReceiver"], answer: 1 },
+    { q: "Q12. When is onPause() called in the Activity lifecycle?", options: ["When the activity is not visible", "Just before the activity goes into the background", "After onDestroy()", "Right before onCreate()"], answer: 1 },
+    { q: "Q13. What permission is required in AndroidManifest.xml to access the internet?", options: [
+      '<uses-permission android:name="android.permission.ACCESS_NETWORK" />',
+      '<uses-permission android:name="android.permission.INTERNET" />',
+      '<uses-permission android:name="android.permission.WIFI" />',
+      'No permission is needed'], answer: 1 },
+    { q: "Q14. Which of the following is NOT a part of Jetpack’s Architecture Components?", options: ["Room", "ViewModel", "Retrofit", "LiveData"], answer: 2 },
+    { q: "Q15. What is wrong with the following code snippet?\n\nIntent intent = new Intent(this, SecondActivity.class);\nstartActivity(intent);", options: ["It’s missing a bundle", "this might not be a valid context in some cases", "Intent must be declared in manifest", "Nothing is wrong"], answer: 1 },
+    { q: "Q16. Which of the following best describes the difference between LiveData and Flow in Android?", options: [
+      "LiveData supports coroutines natively, Flow does not",
+      "Flow is lifecycle-aware, LiveData is not",
+      "LiveData is lifecycle-aware and updates UI automatically; Flow is cold and supports more complex operations with coroutines",
+      "Both are the same and interchangeable"], answer: 2 },
+    { q: "Q17. Consider the following Kotlin coroutine snippet inside an Activity:\n\nlifecycleScope.launch {\n  repeat(5) {\n    delay(1000)\n    Log.d(\"Coroutine\", \"Count: $it\")\n  }\n}\n\nWhat happens if the activity is destroyed before the coroutine finishes?", options: [
+      "Coroutine continues running in the background",
+      "Coroutine is cancelled automatically because it's tied to lifecycleScope",
+      "Coroutine causes a memory leak",
+      "Coroutine blocks the UI thread"], answer: 1 },
+    { q: "Q18. In Android Room, which annotation is used to mark a method as a database migration handler?", options: ["@Migration", "@Update", "@DatabaseMigration", "No such annotation exists; migrations are defined in code"], answer: 3 },
+    { q: "Q19. You want to implement data persistence that survives app restarts but also works offline and syncs when back online. Which Jetpack component is best suited for this?", options: [
+      "SharedPreferences",
+      "Room combined with WorkManager for sync",
+      "Firebase Realtime Database only",
+      "File storage"], answer: 1 },
+    { q: "Q20. ViewModel instances are destroyed when the device configuration changes such as screen rotations.", options: ["True", "False"], answer: 1 }
+  ];
+
+  const questionEl = document.getElementById('question');
+  const optionsEl = document.getElementById('options');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const progressEl = document.getElementById('progress');
+  const scoreContainer = document.getElementById('score-container');
+  const certificateContainer = document.getElementById('certificate-container');
+  const certificateBtn = document.getElementById('certificate-btn');
+
+  let currentIndex = 0;
+  let correctAnswersCount = 0;
+
+  const userAnswers = new Array(quizData.length).fill(null);
+  const answeredCorrectly = new Array(quizData.length).fill(false);
+
+  function renderQuestion(index) {
+    const qData = quizData[index];
+    questionEl.textContent = `Q${index + 1}. ${qData.q}`;
+
+    optionsEl.innerHTML = '';
+
+    qData.options.forEach((opt, i) => {
+      const optDiv = document.createElement('div');
+      optDiv.classList.add('option');
+      optDiv.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
+      optDiv.dataset.index = i;
+
+      if(userAnswers[index] !== null) {
+        optDiv.classList.add('disabled');
+        if(i === qData.answer) optDiv.classList.add('correct');
+        if(i === userAnswers[index] && i !== qData.answer) optDiv.classList.add('wrong');
+      } else {
+        optDiv.addEventListener('click', () => {
+          [...optionsEl.children].forEach(o => {
+            o.classList.add('disabled');
+            o.style.pointerEvents = 'none';
+          });
+
+          userAnswers[index] = i;
+
+          if(i === qData.answer) {
+            optDiv.classList.add('correct');
+            if(!answeredCorrectly[index]) {
+              answeredCorrectly[index] = true;
+              correctAnswersCount++;
+              updateProgress();
+            }
+          } else {
+            optDiv.classList.add('wrong');
+            answeredCorrectly[index] = false;
+          }
+          nextBtn.disabled = false;  // Enable next always after selection
+        });
+      }
+      optionsEl.appendChild(optDiv);
+    });
+
+    prevBtn.disabled = index === 0;
+
+    // Next enabled only if user selected an option (correct or wrong)
+    nextBtn.disabled = userAnswers[index] === null;
+
+    scoreContainer.style.display = 'none';
+    certificateContainer.style.display = 'none'; // hide certificate button on question load
+  }
+
+  function updateProgress() {
+    const percent = (correctAnswersCount / quizData.length) * 100;
+    progressEl.style.width = percent + '%';
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if(currentIndex > 0) {
+      currentIndex--;
+      renderQuestion(currentIndex);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if(currentIndex < quizData.length - 1) {
+      currentIndex++;
+      renderQuestion(currentIndex);
+    } else {
+      showScore();
+    }
+  });
+
+ function showScore() {
+  questionEl.textContent = "Quiz Completed!";
+  optionsEl.innerHTML = '';
+  prevBtn.style.display = 'none';
+  nextBtn.style.display = 'none';
+  progressEl.style.width = '100%';
+
+  scoreContainer.textContent = `Your Total Score: ${correctAnswersCount} / ${quizData.length}`;
+  scoreContainer.style.display = 'block';
+
+  if (correctAnswersCount >= 15) {
+   
+   certificateContainer.style.display = 'block';
+  } else {
+    // Fail → show retry option
+    scoreContainer.innerHTML += `<span style="color:red; font-weight:bold;">❌ Failed! Please try again.</span>`;
+
+    
+    const retryBtn = document.createElement('button');
+    retryBtn.textContent = "Retry Quiz";
+    retryBtn.style.backgroundColor = "#f06292";
+    retryBtn.style.color = "white";
+    retryBtn.style.marginTop = "15px";
+    retryBtn.style.padding = "12px 30px";
+    retryBtn.style.fontSize = "1rem";
+    retryBtn.style.fontWeight = "600";
+    retryBtn.style.border = "none";
+    retryBtn.style.borderRadius = "8px";
+    retryBtn.style.cursor = "pointer";
+
+    retryBtn.addEventListener('click', () => {
+      // Reset quiz
+      currentIndex = 0;
+      correctAnswersCount = 0;
+      userAnswers.fill(null);
+      answeredCorrectly.fill(false);
+
+      prevBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      renderQuestion(currentIndex);
+      updateProgress();
+    });
+
+    scoreContainer.appendChild(document.createElement('br'));
+    scoreContainer.appendChild(retryBtn);
+  }
+}
+
+  // Certificate button click: navigate to javacertificate.html
+  certificateBtn.addEventListener('click', () => {
+    window.location.href = 'androidcertificate.html';
+  });
+
+  renderQuestion(currentIndex);
+  updateProgress();
+</script>
+</body>
+</html>

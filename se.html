@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Competition - Java</title>
+<link rel="icon" href="projectlogo.jpg" type="image/x-icon" />
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f9f9;
+    margin: 0; padding: 30px;
+    display: flex; justify-content: center;
+  }
+  .quiz-container {
+    max-width: 700px;
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #222;
+  }
+  .progress-bar {
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    height: 18px;
+  }
+  .progress {
+    background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+    width: 0%;
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+  #question {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: #333;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .option {
+    background: #f5f5f5;
+    border: 2px solid #ccc;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+  .option:hover:not(.disabled):not(.correct):not(.wrong) {
+    background: #e0f7fa;
+    border-color: #00bcd4;
+  }
+  .option.correct {
+    background-color: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+    cursor: default;
+  }
+  .option.wrong {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+    cursor: default;
+  }
+  .option.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: background-color 0.2s ease;
+  }
+  #prev-btn {
+    background-color: #f06292;
+    color: white;
+  }
+  #prev-btn:hover:enabled {
+    background-color: #ec407a;
+  }
+  #prev-btn:disabled {
+    background-color: #f9b8cc;
+    cursor: not-allowed;
+  }
+  #next-btn {
+    background-color: #42a5f5;
+    color: white;
+  }
+  #next-btn:hover:enabled {
+    background-color: #2196f3;
+  }
+  #next-btn:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #score-container {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #388e3c;
+  }
+
+  /* Certificate button styles */
+  #certificate-btn {
+    background-color: #4caf50;
+    color: white;
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-block;
+    transition: background-color 0.3s ease;
+  }
+  #certificate-btn:hover {
+    background-color: #45a049;
+  }
+  /* Center the new button container */
+  .certificate-button-container {
+    text-align: center;
+    margin-top: 20px;
+    display: none; /* Hidden initially */
+  }
+</style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Competition - SE</h1>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="buttons">
+      <button id="prev-btn" disabled>Previous</button>
+      <button id="next-btn" disabled>Next</button>
+    </div>
+    <div id="score-container" style="display:none;"></div>
+
+    <!-- Certificate Button Container -->
+    <div class="certificate-button-container" id="certificate-container">
+      <button id="certificate-btn">Get Your Certificate</button>
+    </div>
+  </div>
+
+<script>
+const quizData = [
+    // EASY
+    { q: "What is the main purpose of software engineering?", options: ["To write code only", "To design, develop, and maintain software", "To manage hardware", "To create websites"], answer: 1 },
+    { q: "What is a software “bug”?", options: ["A new feature", "An error or defect in the software", "A user manual", "A software license"], answer: 1 },
+    { q: "Which of the following is a common software testing method?", options: ["Cooking", "Unit testing", "Driving", "Painting"], answer: 1 },
+    { q: "Software engineering is the application of _______ principles to software development.", options: ["Electrical", "Civil", "Engineering", "Political"], answer: 2 },
+    { q: "Software engineering is only about writing code.", options: ["True", "False"], answer: 1 },
+
+    // MEDIUM
+    { q: "Which of the following models is best suited for large, high-risk software projects?", options: ["Waterfall Model", "Spiral Model", "Agile Model", "Incremental Model"], answer: 1 },
+    { q: "Which diagram is used to show the dynamic behavior of a system?", options: ["Class Diagram", "Use Case Diagram", "Sequence Diagram", "Entity-Relationship Diagram"], answer: 2 },
+    { q: "What is the main role of a Software Configuration Management (SCM) system?", options: ["Design user interfaces", "Compile source code", "Track and control changes in software", "Encrypt sensitive data"], answer: 2 },
+    { q: "A _______ is a formal document that describes the expected behavior and functionality of a system.", options: ["User Guide", "Software Requirements Specification (SRS)", "Flowchart", "UML Diagram"], answer: 1 },
+    { q: "High coupling between modules is a sign of good software design.", options: ["True", "False"], answer: 1 },
+
+    // HARD
+    { q: "Which of the following is the most suitable approach for developing safety-critical systems like flight control software?", options: ["Agile Model", "Prototyping Model", "Waterfall Model", "V-Model"], answer: 3 },
+    { q: "Which of the following best describes \"software architecture\"?", options: ["Writing detailed code logic", "Designing database schemas", "High-level structure of the software system and its components", "Choosing the UI color scheme"], answer: 2 },
+    { q: "Which one of the following is NOT a type of software maintenance?", options: ["Corrective", "Preventive", "Adaptive", "Predictive"], answer: 3 },
+    { q: "In the context of risk management, the formula for risk exposure is _______.", options: ["Risk × Time", "Impact × Probability", "Cost / Time", "Complexity × Risk"], answer: 1 },
+    { q: "Formal methods in software engineering are mainly used to improve software performance.", options: ["True", "False"], answer: 1 },
+
+    // EXPERT
+    { q: "Which of the following metrics is most appropriate to measure code complexity for testability?", options: ["Halstead Volume", "Function Points", "Cyclomatic Complexity", "Code Coverage"], answer: 2 },
+    { q: "In microservices architecture, what pattern is used to handle failures gracefully between services?", options: ["Proxy Pattern", "Repository Pattern", "Circuit Breaker Pattern", "Singleton Pattern"], answer: 2 },
+    { q: "In continuous integration (CI), what is the primary goal of frequent integration?", options: ["To reduce code comments", "To maximize release delays", "To detect integration issues early", "To improve UI design"], answer: 2 },
+    { q: "In Domain-Driven Design, a _______ defines the scope where a particular model is valid and consistent.", options: ["Microservice", "Bounded Context", "Repository", "Aggregate"], answer: 1 },
+    { q: "The “Single Responsibility Principle” states that a class should have only one reason to change.", options: ["True", "False"], answer: 0 }
+  ];
+  const questionEl = document.getElementById('question');
+  const optionsEl = document.getElementById('options');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const progressEl = document.getElementById('progress');
+  const scoreContainer = document.getElementById('score-container');
+  const certificateContainer = document.getElementById('certificate-container');
+  const certificateBtn = document.getElementById('certificate-btn');
+
+  let currentIndex = 0;
+  let correctAnswersCount = 0;
+
+  const userAnswers = new Array(quizData.length).fill(null);
+  const answeredCorrectly = new Array(quizData.length).fill(false);
+
+  function renderQuestion(index) {
+    const qData = quizData[index];
+    questionEl.textContent = `Q${index + 1}. ${qData.q}`;
+
+    optionsEl.innerHTML = '';
+
+    qData.options.forEach((opt, i) => {
+      const optDiv = document.createElement('div');
+      optDiv.classList.add('option');
+      optDiv.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
+      optDiv.dataset.index = i;
+
+      if(userAnswers[index] !== null) {
+        optDiv.classList.add('disabled');
+        if(i === qData.answer) optDiv.classList.add('correct');
+        if(i === userAnswers[index] && i !== qData.answer) optDiv.classList.add('wrong');
+      } else {
+        optDiv.addEventListener('click', () => {
+          [...optionsEl.children].forEach(o => {
+            o.classList.add('disabled');
+            o.style.pointerEvents = 'none';
+          });
+
+          userAnswers[index] = i;
+
+          if(i === qData.answer) {
+            optDiv.classList.add('correct');
+            if(!answeredCorrectly[index]) {
+              answeredCorrectly[index] = true;
+              correctAnswersCount++;
+              updateProgress();
+            }
+          } else {
+            optDiv.classList.add('wrong');
+            answeredCorrectly[index] = false;
+          }
+          nextBtn.disabled = false;  // Enable next always after selection
+        });
+      }
+      optionsEl.appendChild(optDiv);
+    });
+
+    prevBtn.disabled = index === 0;
+
+    // Next enabled only if user selected an option (correct or wrong)
+    nextBtn.disabled = userAnswers[index] === null;
+
+    scoreContainer.style.display = 'none';
+    certificateContainer.style.display = 'none'; // hide certificate button on question load
+  }
+
+  function updateProgress() {
+    const percent = (correctAnswersCount / quizData.length) * 100;
+    progressEl.style.width = percent + '%';
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if(currentIndex > 0) {
+      currentIndex--;
+      renderQuestion(currentIndex);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if(currentIndex < quizData.length - 1) {
+      currentIndex++;
+      renderQuestion(currentIndex);
+    } else {
+      showScore();
+    }
+  });
+
+ function showScore() {
+  questionEl.textContent = "Quiz Completed!";
+  optionsEl.innerHTML = '';
+  prevBtn.style.display = 'none';
+  nextBtn.style.display = 'none';
+  progressEl.style.width = '100%';
+
+  scoreContainer.textContent = `Your Total Score: ${correctAnswersCount} / ${quizData.length}`;
+  scoreContainer.style.display = 'block';
+
+  if (correctAnswersCount >= 15) {
+   
+   certificateContainer.style.display = 'block';
+  } else {
+    // Fail → show retry option
+    scoreContainer.innerHTML += `<span style="color:red; font-weight:bold;">❌ Failed! Please try again.</span>`;
+
+    
+    const retryBtn = document.createElement('button');
+    retryBtn.textContent = "Retry Quiz";
+    retryBtn.style.backgroundColor = "#f06292";
+    retryBtn.style.color = "white";
+    retryBtn.style.marginTop = "15px";
+    retryBtn.style.padding = "12px 30px";
+    retryBtn.style.fontSize = "1rem";
+    retryBtn.style.fontWeight = "600";
+    retryBtn.style.border = "none";
+    retryBtn.style.borderRadius = "8px";
+    retryBtn.style.cursor = "pointer";
+
+    retryBtn.addEventListener('click', () => {
+      // Reset quiz
+      currentIndex = 0;
+      correctAnswersCount = 0;
+      userAnswers.fill(null);
+      answeredCorrectly.fill(false);
+
+      prevBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      renderQuestion(currentIndex);
+      updateProgress();
+    });
+
+    scoreContainer.appendChild(document.createElement('br'));
+    scoreContainer.appendChild(retryBtn);
+  }
+}
+
+  // Certificate button click: navigate to javacertificate.html
+  certificateBtn.addEventListener('click', () => {
+    window.location.href = 'secertificate.html';
+  });
+
+  renderQuestion(currentIndex);
+  updateProgress();
+</script>
+</body>
+</html>

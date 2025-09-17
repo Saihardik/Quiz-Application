@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Competition - Java</title>
+<link rel="icon" href="projectlogo.jpg" type="image/x-icon" />
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f9f9;
+    margin: 0; padding: 30px;
+    display: flex; justify-content: center;
+  }
+  .quiz-container {
+    max-width: 700px;
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #222;
+  }
+  .progress-bar {
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    height: 18px;
+  }
+  .progress {
+    background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+    width: 0%;
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+  #question {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: #333;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .option {
+    background: #f5f5f5;
+    border: 2px solid #ccc;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+  .option:hover:not(.disabled):not(.correct):not(.wrong) {
+    background: #e0f7fa;
+    border-color: #00bcd4;
+  }
+  .option.correct {
+    background-color: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+    cursor: default;
+  }
+  .option.wrong {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+    cursor: default;
+  }
+  .option.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: background-color 0.2s ease;
+  }
+  #prev-btn {
+    background-color: #f06292;
+    color: white;
+  }
+  #prev-btn:hover:enabled {
+    background-color: #ec407a;
+  }
+  #prev-btn:disabled {
+    background-color: #f9b8cc;
+    cursor: not-allowed;
+  }
+  #next-btn {
+    background-color: #42a5f5;
+    color: white;
+  }
+  #next-btn:hover:enabled {
+    background-color: #2196f3;
+  }
+  #next-btn:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #score-container {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #388e3c;
+  }
+
+  /* Certificate button styles */
+  #certificate-btn {
+    background-color: #4caf50;
+    color: white;
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-block;
+    transition: background-color 0.3s ease;
+  }
+  #certificate-btn:hover {
+    background-color: #45a049;
+  }
+  /* Center the new button container */
+  .certificate-button-container {
+    text-align: center;
+    margin-top: 20px;
+    display: none; /* Hidden initially */
+  }
+</style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Competition - Big Data</h1>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="buttons">
+      <button id="prev-btn" disabled>Previous</button>
+      <button id="next-btn" disabled>Next</button>
+    </div>
+    <div id="score-container" style="display:none;"></div>
+
+    <!-- Certificate Button Container -->
+    <div class="certificate-button-container" id="certificate-container">
+      <button id="certificate-btn">Get Your Certificate</button>
+    </div>
+  </div>
+
+<script>
+    const quizData = [
+    { q: "Q1. What is data mining?", options: ["Deleting unnecessary data","Sorting data alphabetically","Storing data securely","Extracting useful patterns or information from large datasets"], answer: 3 },
+    { q: "Q2. Which of the following is not considered a basic data mining task?", options: ["Classification","Clustering","Prediction","Spooling"], answer: 3 },
+    { q: "Q3. What best describes the relationship between Data Mining and KDD (Knowledge Discovery in Databases)?", options: ["Data Mining and KDD are the same.","KDD includes several steps, and Data Mining is one of the steps","Data Mining includes KDD as a sub-component.","They are unrelated processes."], answer: 1 },
+    { q: "Q4. _________ is the process of discovering hidden patterns, trends, or useful insights from large datasets.", options: ["Data Mining","Data Entry","Data Storage","Data Cleaning"], answer: 0 },
+    { q: "Q5. Data mining can only be applied to structured data.", options: ["True","False"], answer: 1 },
+    { q: "Q6. What does ETL stand for in Data Warehousing?", options: ["Extract, Transform, Load","Extract, Transfer, Load","Extract, Translate, Load","Execute, Transform, Load"], answer: 0 },
+    { q: "Q7. Which schema is commonly used in Data Warehousing for organizing data?", options: ["Star Schema","Relational Schema","Object-Oriented Schema","Network Schema"], answer: 0 },
+    { q: "Q8. In the context of Big Data, what does the \"3Vs\" represent?", options: ["Velocity, Value, Variability","Volume, Variety, Velocity","Volume, Value, Variety","Velocity, Veracity, Variety"], answer: 1 },
+    { q: "Q9. ______ programming framework is commonly used for processing large-scale data in a distributed computing environment?", options: ["Java","Python","Hadoop","SQL"], answer: 2 },
+    { q: "Q10. Big Data can only be structured data stored in relational databases.", options: ["True","False"], answer: 1 },
+    { q: "Q11. Which technology is commonly used for distributed data processing in Big Data analytics?", options: ["Apache Hadoop","Microsoft Excel","Oracle Database","MySQL"], answer: 0 },
+    { q: "Q12. What is the primary purpose of predictive analytics in Big Data?", options: ["To describe historical data","To predict future trends and behaviors","To clean and preprocess data","To visualize data trends"], answer: 1 },
+    { q: "Q13. Which of the following is a distributed file storage system used in Big Data?", options: ["MongoDB","Oracle","Hadoop HDFS","MySQL"], answer: 2 },
+    { q: "Q14. ________ technique is commonly used in Big Data Analytics for pattern detection?", options: ["Gradient descent","Linear programming","Regression analysis","Machine learning"], answer: 3 },
+    { q: "Q15. Data Mining is a technique used in Big Data Analytics to discover patterns and relationships in large datasets.", options: ["True","False"], answer: 0 },
+    { q: "Q16. Which of the following is not one of the essential characteristics of cloud computing (per NIST)?", options: ["On-demand self-service","Broad network access","Limited resource pooling","Rapid elasticity"], answer: 2 },
+    { q: "Q17. Which cloud service model offers virtualized computing resources like VMs and storage?", options: ["SaaS","PaaS","IaaS","CaaS"], answer: 2 },
+    { q: "Q18. What does \"cloud bursting\" refer to?", options: ["Moving data to public cloud during high demand","Scaling resources via pre-configured rules","On-premises data archiving","Shutting down services when idle"], answer: 0 },
+    { q: "Q19. _________ technology allows multiple OS instances on a single physical machine in cloud environments?", options: ["Serverless computing","Multitenancy","Virtualization","Container orchestration"], answer: 2 },
+    { q: "Q20. Cloud computing offers on-demand self-service, allowing users to provision computing resources without human interaction from the provider.", options: ["True","False"], answer: 0 }
+  ];
+
+  const questionEl = document.getElementById('question');
+  const optionsEl = document.getElementById('options');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const progressEl = document.getElementById('progress');
+  const scoreContainer = document.getElementById('score-container');
+  const certificateContainer = document.getElementById('certificate-container');
+  const certificateBtn = document.getElementById('certificate-btn');
+
+  let currentIndex = 0;
+  let correctAnswersCount = 0;
+
+  const userAnswers = new Array(quizData.length).fill(null);
+  const answeredCorrectly = new Array(quizData.length).fill(false);
+
+  function renderQuestion(index) {
+    const qData = quizData[index];
+    questionEl.textContent = `Q${index + 1}. ${qData.q}`;
+
+    optionsEl.innerHTML = '';
+
+    qData.options.forEach((opt, i) => {
+      const optDiv = document.createElement('div');
+      optDiv.classList.add('option');
+      optDiv.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
+      optDiv.dataset.index = i;
+
+      if(userAnswers[index] !== null) {
+        optDiv.classList.add('disabled');
+        if(i === qData.answer) optDiv.classList.add('correct');
+        if(i === userAnswers[index] && i !== qData.answer) optDiv.classList.add('wrong');
+      } else {
+        optDiv.addEventListener('click', () => {
+          [...optionsEl.children].forEach(o => {
+            o.classList.add('disabled');
+            o.style.pointerEvents = 'none';
+          });
+
+          userAnswers[index] = i;
+
+          if(i === qData.answer) {
+            optDiv.classList.add('correct');
+            if(!answeredCorrectly[index]) {
+              answeredCorrectly[index] = true;
+              correctAnswersCount++;
+              updateProgress();
+            }
+          } else {
+            optDiv.classList.add('wrong');
+            answeredCorrectly[index] = false;
+          }
+          nextBtn.disabled = false;  // Enable next always after selection
+        });
+      }
+      optionsEl.appendChild(optDiv);
+    });
+
+    prevBtn.disabled = index === 0;
+
+    // Next enabled only if user selected an option (correct or wrong)
+    nextBtn.disabled = userAnswers[index] === null;
+
+    scoreContainer.style.display = 'none';
+    certificateContainer.style.display = 'none'; // hide certificate button on question load
+  }
+
+  function updateProgress() {
+    const percent = (correctAnswersCount / quizData.length) * 100;
+    progressEl.style.width = percent + '%';
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if(currentIndex > 0) {
+      currentIndex--;
+      renderQuestion(currentIndex);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if(currentIndex < quizData.length - 1) {
+      currentIndex++;
+      renderQuestion(currentIndex);
+    } else {
+      showScore();
+    }
+  });
+
+ function showScore() {
+  questionEl.textContent = "Quiz Completed!";
+  optionsEl.innerHTML = '';
+  prevBtn.style.display = 'none';
+  nextBtn.style.display = 'none';
+  progressEl.style.width = '100%';
+
+  scoreContainer.textContent = `Your Total Score: ${correctAnswersCount} / ${quizData.length}`;
+  scoreContainer.style.display = 'block';
+
+  if (correctAnswersCount >= 15) {
+   
+   certificateContainer.style.display = 'block';
+  } else {
+    // Fail → show retry option
+    scoreContainer.innerHTML += `<span style="color:red; font-weight:bold;">❌ Failed! Please try again.</span>`;
+
+    
+    const retryBtn = document.createElement('button');
+    retryBtn.textContent = "Retry Quiz";
+    retryBtn.style.backgroundColor = "#f06292";
+    retryBtn.style.color = "white";
+    retryBtn.style.marginTop = "15px";
+    retryBtn.style.padding = "12px 30px";
+    retryBtn.style.fontSize = "1rem";
+    retryBtn.style.fontWeight = "600";
+    retryBtn.style.border = "none";
+    retryBtn.style.borderRadius = "8px";
+    retryBtn.style.cursor = "pointer";
+
+    retryBtn.addEventListener('click', () => {
+      // Reset quiz
+      currentIndex = 0;
+      correctAnswersCount = 0;
+      userAnswers.fill(null);
+      answeredCorrectly.fill(false);
+
+      prevBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      renderQuestion(currentIndex);
+      updateProgress();
+    });
+
+    scoreContainer.appendChild(document.createElement('br'));
+    scoreContainer.appendChild(retryBtn);
+  }
+}
+
+  // Certificate button click: navigate to javacertificate.html
+  certificateBtn.addEventListener('click', () => {
+    window.location.href = 'bigdatacertificate.html';
+  });
+
+  renderQuestion(currentIndex);
+  updateProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Competition - Java</title>
+<link rel="icon" href="projectlogo.jpg" type="image/x-icon" />
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f9f9;
+    margin: 0; padding: 30px;
+    display: flex; justify-content: center;
+  }
+  .quiz-container {
+    max-width: 700px;
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #222;
+  }
+  .progress-bar {
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    height: 18px;
+  }
+  .progress {
+    background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+    width: 0%;
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+  #question {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: #333;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .option {
+    background: #f5f5f5;
+    border: 2px solid #ccc;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+  .option:hover:not(.disabled):not(.correct):not(.wrong) {
+    background: #e0f7fa;
+    border-color: #00bcd4;
+  }
+  .option.correct {
+    background-color: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+    cursor: default;
+  }
+  .option.wrong {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+    cursor: default;
+  }
+  .option.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: background-color 0.2s ease;
+  }
+  #prev-btn {
+    background-color: #f06292;
+    color: white;
+  }
+  #prev-btn:hover:enabled {
+    background-color: #ec407a;
+  }
+  #prev-btn:disabled {
+    background-color: #f9b8cc;
+    cursor: not-allowed;
+  }
+  #next-btn {
+    background-color: #42a5f5;
+    color: white;
+  }
+  #next-btn:hover:enabled {
+    background-color: #2196f3;
+  }
+  #next-btn:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #score-container {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #388e3c;
+  }
+
+  /* Certificate button styles */
+  #certificate-btn {
+    background-color: #4caf50;
+    color: white;
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-block;
+    transition: background-color 0.3s ease;
+  }
+  #certificate-btn:hover {
+    background-color: #45a049;
+  }
+  /* Center the new button container */
+  .certificate-button-container {
+    text-align: center;
+    margin-top: 20px;
+    display: none; /* Hidden initially */
+  }
+</style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Competition - Operating System</h1>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="buttons">
+      <button id="prev-btn" disabled>Previous</button>
+      <button id="next-btn" disabled>Next</button>
+    </div>
+    <div id="score-container" style="display:none;"></div>
+
+    <!-- Certificate Button Container -->
+    <div class="certificate-button-container" id="certificate-container">
+      <button id="certificate-btn">Get Your Certificate</button>
+    </div>
+  </div>
+
+<script>
+  const quizData = [
+    //... (quizData unchanged, keep as is)
+    { q: "Q1. Which of the following is an example of an operating system?", options: ["MS Word", "Google Chrome", "Windows 10", "Adobe Photoshop"], answer: 2 },
+    { q: "Q2. What does GUI stand for?", options: ["Graphical User Interface", "General User Interaction", "Global User Interface", "Graphical Uniform Interaction"], answer: 0 },
+    { q: "Q3. Which one of these is not an Operating System?", options: ["Linux", "Windows", "MS Excel", "MacOS"], answer: 2 },
+    { q: "Q4. A ______ provides a graphical way for users to interact with the operating system.", options: ["BIOS", "GUI", "CLI", "Terminal"], answer: 1 },
+    { q: "Q5. True or False:\nOperating System acts as an interface between the user and the hardware.", options: ["True", "False"], answer: 0 },
+    { q: "Q6. Which of the following is not a function of an operating system?", options: ["Memory management", "Process management", "File management", "Writing application software"], answer: 3 },
+    { q: "Q7. Which OS type allows multiple users to use the system simultaneously?", options: ["Single-user OS", "Multi-user OS", "Batch OS", "Embedded OS"], answer: 1 },
+    { q: "Q8. What is a process in an OS?", options: ["A hardware component", "A program in execution", "A static program", "A virus"], answer: 1 },
+    { q: "Q9.The ______ manages CPU scheduling, memory allocation, and file handling.", options: ["Compiler", "Application Software", "Operating System", "Device Driver"], answer: 2 },
+    { q: "Q10. True or False:\nA single-core processor can run multiple processes at the same time physically.", options: ["True", "False"], answer: 1 },
+    { q: "Q11. Which of the following scheduling algorithms executes the process with the shortest burst time first?", options: ["FCFS", "SJF", "Round Robin", "Priority"], answer: 1 },
+    { q: "Q12. Which memory management technique allows the execution of processes not completely in memory?", options: ["Paging", "Virtual Memory", "Segmentation", "Swapping"], answer: 1 },
+    { q: "Q13. What is a deadlock?", options: ["A virus attack", "A situation where processes wait indefinitely for resources", "A system crash", "File corruption"], answer: 1 },
+    { q: "Q14.In Round Robin scheduling, each process is assigned a fixed ______.", options: ["Time quantum", "Process ID", "Memory block", "Priority value"], answer: 0 },
+    { q: "Q15.True or False:\nIn preemptive scheduling, a running process can be interrupted.", options: ["True", "False"], answer: 0 },
+    { q: "Q16. What is the key difference between paging and segmentation?", options: ["Paging divides memory into logical units, segmentation into physical units", "Paging uses variable-size blocks, segmentation uses fixed-size blocks", "Paging uses fixed-size blocks, segmentation uses variable-size blocks", "Both are the same"], answer: 2 },
+    { q: "Q17. In which memory allocation technique does the OS load the entire program into memory before execution?", options: ["Segmentation", "Contiguous Allocation", "Virtual Memory", "Paging"], answer: 1 },
+    { q: "Q18. What is the role of a page table in OS?", options: ["To store file locations", "To convert logical to physical addresses", "To manage CPU cycles", "To control I/O devices"], answer: 1 },
+    { q: "Q19.The ______ is responsible for translating virtual addresses into physical addresses.", options: ["CPU", "Memory Management Unit (MMU)", "Cache Controller", "Program Counter"], answer: 1 },
+    { q: "Q20. True or False:\nThrashing occurs when the system spends more time paging than executing actual processes.", options: ["True", "False"], answer: 0 }
+  ];
+
+  const questionEl = document.getElementById('question');
+  const optionsEl = document.getElementById('options');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const progressEl = document.getElementById('progress');
+  const scoreContainer = document.getElementById('score-container');
+  const certificateContainer = document.getElementById('certificate-container');
+  const certificateBtn = document.getElementById('certificate-btn');
+
+  let currentIndex = 0;
+  let correctAnswersCount = 0;
+
+  const userAnswers = new Array(quizData.length).fill(null);
+  const answeredCorrectly = new Array(quizData.length).fill(false);
+
+  function renderQuestion(index) {
+    const qData = quizData[index];
+    questionEl.textContent = `Q${index + 1}. ${qData.q}`;
+
+    optionsEl.innerHTML = '';
+
+    qData.options.forEach((opt, i) => {
+      const optDiv = document.createElement('div');
+      optDiv.classList.add('option');
+      optDiv.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
+      optDiv.dataset.index = i;
+
+      if(userAnswers[index] !== null) {
+        optDiv.classList.add('disabled');
+        if(i === qData.answer) optDiv.classList.add('correct');
+        if(i === userAnswers[index] && i !== qData.answer) optDiv.classList.add('wrong');
+      } else {
+        optDiv.addEventListener('click', () => {
+          [...optionsEl.children].forEach(o => {
+            o.classList.add('disabled');
+            o.style.pointerEvents = 'none';
+          });
+
+          userAnswers[index] = i;
+
+          if(i === qData.answer) {
+            optDiv.classList.add('correct');
+            if(!answeredCorrectly[index]) {
+              answeredCorrectly[index] = true;
+              correctAnswersCount++;
+              updateProgress();
+            }
+          } else {
+            optDiv.classList.add('wrong');
+            answeredCorrectly[index] = false;
+          }
+          nextBtn.disabled = false;  // Enable next always after selection
+        });
+      }
+      optionsEl.appendChild(optDiv);
+    });
+
+    prevBtn.disabled = index === 0;
+
+    // Next enabled only if user selected an option (correct or wrong)
+    nextBtn.disabled = userAnswers[index] === null;
+
+    scoreContainer.style.display = 'none';
+    certificateContainer.style.display = 'none'; // hide certificate button on question load
+  }
+
+  function updateProgress() {
+    const percent = (correctAnswersCount / quizData.length) * 100;
+    progressEl.style.width = percent + '%';
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if(currentIndex > 0) {
+      currentIndex--;
+      renderQuestion(currentIndex);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if(currentIndex < quizData.length - 1) {
+      currentIndex++;
+      renderQuestion(currentIndex);
+    } else {
+      showScore();
+    }
+  });
+
+ function showScore() {
+  questionEl.textContent = "Quiz Completed!";
+  optionsEl.innerHTML = '';
+  prevBtn.style.display = 'none';
+  nextBtn.style.display = 'none';
+  progressEl.style.width = '100%';
+
+  scoreContainer.textContent = `Your Total Score: ${correctAnswersCount} / ${quizData.length}`;
+  scoreContainer.style.display = 'block';
+
+  if (correctAnswersCount >= 15) {
+   
+   certificateContainer.style.display = 'block';
+  } else {
+    // Fail → show retry option
+    scoreContainer.innerHTML += `<span style="color:red; font-weight:bold;">❌ Failed! Please try again.</span>`;
+
+    
+    const retryBtn = document.createElement('button');
+    retryBtn.textContent = "Retry Quiz";
+    retryBtn.style.backgroundColor = "#f06292";
+    retryBtn.style.color = "white";
+    retryBtn.style.marginTop = "15px";
+    retryBtn.style.padding = "12px 30px";
+    retryBtn.style.fontSize = "1rem";
+    retryBtn.style.fontWeight = "600";
+    retryBtn.style.border = "none";
+    retryBtn.style.borderRadius = "8px";
+    retryBtn.style.cursor = "pointer";
+
+    retryBtn.addEventListener('click', () => {
+      // Reset quiz
+      currentIndex = 0;
+      correctAnswersCount = 0;
+      userAnswers.fill(null);
+      answeredCorrectly.fill(false);
+
+      prevBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      renderQuestion(currentIndex);
+      updateProgress();
+    });
+
+    scoreContainer.appendChild(document.createElement('br'));
+    scoreContainer.appendChild(retryBtn);
+  }
+}
+
+  // Certificate button click: navigate to javacertificate.html
+  certificateBtn.addEventListener('click', () => {
+    window.location.href = 'oscertificate.html';
+  });
+
+  renderQuestion(currentIndex);
+  updateProgress();
+</script>
+</body>
+</html>

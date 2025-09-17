@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Competition - Java</title>
+<link rel="icon" href="projectlogo.jpg" type="image/x-icon" />
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f9f9;
+    margin: 0; padding: 30px;
+    display: flex; justify-content: center;
+  }
+  .quiz-container {
+    max-width: 700px;
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #222;
+  }
+  .progress-bar {
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    height: 18px;
+  }
+  .progress {
+    background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+    width: 0%;
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+  #question {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: #333;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .option {
+    background: #f5f5f5;
+    border: 2px solid #ccc;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+  .option:hover:not(.disabled):not(.correct):not(.wrong) {
+    background: #e0f7fa;
+    border-color: #00bcd4;
+  }
+  .option.correct {
+    background-color: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+    cursor: default;
+  }
+  .option.wrong {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+    cursor: default;
+  }
+  .option.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: background-color 0.2s ease;
+  }
+  #prev-btn {
+    background-color: #f06292;
+    color: white;
+  }
+  #prev-btn:hover:enabled {
+    background-color: #ec407a;
+  }
+  #prev-btn:disabled {
+    background-color: #f9b8cc;
+    cursor: not-allowed;
+  }
+  #next-btn {
+    background-color: #42a5f5;
+    color: white;
+  }
+  #next-btn:hover:enabled {
+    background-color: #2196f3;
+  }
+  #next-btn:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #score-container {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #388e3c;
+  }
+
+  /* Certificate button styles */
+  #certificate-btn {
+    background-color: #4caf50;
+    color: white;
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-block;
+    transition: background-color 0.3s ease;
+  }
+  #certificate-btn:hover {
+    background-color: #45a049;
+  }
+  /* Center the new button container */
+  .certificate-button-container {
+    text-align: center;
+    margin-top: 20px;
+    display: none; /* Hidden initially */
+  }
+</style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Competition - </h1>DBMS
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="buttons">
+      <button id="prev-btn" disabled>Previous</button>
+      <button id="next-btn" disabled>Next</button>
+    </div>
+    <div id="score-container" style="display:none;"></div>
+
+    <!-- Certificate Button Container -->
+    <div class="certificate-button-container" id="certificate-container">
+      <button id="certificate-btn">Get Your Certificate</button>
+    </div>
+  </div>
+
+<script>
+  const quizData = [
+    { q: "What does DBMS stand for?", options: ["Data Basic Management System", "Database Management System", "Data Backup Management System", "Database Manual System"], answer: 1 },
+    { q: "DML stands for?", options: ["Data Manipulation language", "Data Management language", "Database Modification Logic", "Data Monitoring Language"], answer: 0 },
+    { q: "Which command is used to retrieve data from a database?", options: ["INSERT", "DELETE", "SELECT", "UPDATE"], answer: 2 },
+    { q: "A ______ is a collection of related data.", options: ["File", "Record", "Database", "Table"], answer: 2 },
+    { q: "True or False: DBMS helps in managing large amounts of data efficiently.", options: ["True", "False"], answer: 0 },
+    { q: "Which language is used to create and modify database structure?", options: ["DML", "DCL", "DDL", "SQL"], answer: 2 },
+    { q: "What is a primary key?", options: ["A duplicate key", "A key that cannot be null and uniquely identifies a record", "A foreign key", "A default column"], answer: 1 },
+    { q: "Which of the following is a DML command?", options: ["CREATE", "SELECT", "GRANT", "ALTER"], answer: 1 },
+    { q: "The ______ key is used to uniquely identify each row in a table.", options: ["Foreign", "Alternate", "Primary", "Candidate"], answer: 2 },
+    { q: "True or False: A table can have multiple primary keys.", options: ["True", "False"], answer: 1 },
+    { q: "What is a foreign key?", options: ["A key from another table used to maintain referential integrity", "A key used to encrypt the data", "A key that stores multiple values", "A unique key from the same table"], answer: 0 },
+    { q: "Which SQL clause is used to filter records?", options: ["GROUP BY", "WHERE", "ORDER BY", "FROM"], answer: 1 },
+    { q: "Which normal form eliminates partial dependency?", options: ["1NF", "2NF", "3NF", "BCNF"], answer: 1 },
+    { q: "______ dependency occurs when a non-prime attribute is dependent on part of a candidate key.", options: ["Full", "Transitive", "Partial", "Composite"], answer: 2 },
+    { q: "True or False: In 3NF, every non-prime attribute must be transitively dependent on the primary key.", options: ["True", "False"], answer: 1 },
+    { q: "What is a transaction in DBMS?", options: ["A data entry form", "A single operation", "A unit of work that is either fully completed or not done at all", "A rollback process"], answer: 2 },
+    { q: "Which property of a transaction ensures that changes are permanent once committed?", options: ["Atomicity", "Consistency", "Isolation", "Durability"], answer: 3 },
+    { q: "Which of the following is used to recover from system failure in DBMS?", options: ["Deadlock", "Rollback", "Locking", "Indexing"], answer: 1 },
+    { q: "The ______ property ensures that concurrent transactions do not affect each other’s execution.", options: ["Atomicity", "Durability", "Consistency", "Isolation"], answer: 3 },
+    { q: "True or False: Normalization increases data redundancy.", options: ["True", "False"], answer: 1 }
+  ];
+
+
+  const questionEl = document.getElementById('question');
+  const optionsEl = document.getElementById('options');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const progressEl = document.getElementById('progress');
+  const scoreContainer = document.getElementById('score-container');
+  const certificateContainer = document.getElementById('certificate-container');
+  const certificateBtn = document.getElementById('certificate-btn');
+
+  let currentIndex = 0;
+  let correctAnswersCount = 0;
+
+  const userAnswers = new Array(quizData.length).fill(null);
+  const answeredCorrectly = new Array(quizData.length).fill(false);
+
+  function renderQuestion(index) {
+    const qData = quizData[index];
+    questionEl.textContent = `Q${index + 1}. ${qData.q}`;
+
+    optionsEl.innerHTML = '';
+
+    qData.options.forEach((opt, i) => {
+      const optDiv = document.createElement('div');
+      optDiv.classList.add('option');
+      optDiv.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
+      optDiv.dataset.index = i;
+
+      if(userAnswers[index] !== null) {
+        optDiv.classList.add('disabled');
+        if(i === qData.answer) optDiv.classList.add('correct');
+        if(i === userAnswers[index] && i !== qData.answer) optDiv.classList.add('wrong');
+      } else {
+        optDiv.addEventListener('click', () => {
+          [...optionsEl.children].forEach(o => {
+            o.classList.add('disabled');
+            o.style.pointerEvents = 'none';
+          });
+
+          userAnswers[index] = i;
+
+          if(i === qData.answer) {
+            optDiv.classList.add('correct');
+            if(!answeredCorrectly[index]) {
+              answeredCorrectly[index] = true;
+              correctAnswersCount++;
+              updateProgress();
+            }
+          } else {
+            optDiv.classList.add('wrong');
+            answeredCorrectly[index] = false;
+          }
+          nextBtn.disabled = false;  // Enable next always after selection
+        });
+      }
+      optionsEl.appendChild(optDiv);
+    });
+
+    prevBtn.disabled = index === 0;
+
+    // Next enabled only if user selected an option (correct or wrong)
+    nextBtn.disabled = userAnswers[index] === null;
+
+    scoreContainer.style.display = 'none';
+    certificateContainer.style.display = 'none'; // hide certificate button on question load
+  }
+
+  function updateProgress() {
+    const percent = (correctAnswersCount / quizData.length) * 100;
+    progressEl.style.width = percent + '%';
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if(currentIndex > 0) {
+      currentIndex--;
+      renderQuestion(currentIndex);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if(currentIndex < quizData.length - 1) {
+      currentIndex++;
+      renderQuestion(currentIndex);
+    } else {
+      showScore();
+    }
+  });
+
+ function showScore() {
+  questionEl.textContent = "Quiz Completed!";
+  optionsEl.innerHTML = '';
+  prevBtn.style.display = 'none';
+  nextBtn.style.display = 'none';
+  progressEl.style.width = '100%';
+
+  scoreContainer.textContent = `Your Total Score: ${correctAnswersCount} / ${quizData.length}`;
+  scoreContainer.style.display = 'block';
+
+  if (correctAnswersCount >= 15) {
+   
+   certificateContainer.style.display = 'block';
+  } else {
+    // Fail → show retry option
+    scoreContainer.innerHTML += `<span style="color:red; font-weight:bold;">❌ Failed! Please try again.</span>`;
+
+    
+    const retryBtn = document.createElement('button');
+    retryBtn.textContent = "Retry Quiz";
+    retryBtn.style.backgroundColor = "#f06292";
+    retryBtn.style.color = "white";
+    retryBtn.style.marginTop = "15px";
+    retryBtn.style.padding = "12px 30px";
+    retryBtn.style.fontSize = "1rem";
+    retryBtn.style.fontWeight = "600";
+    retryBtn.style.border = "none";
+    retryBtn.style.borderRadius = "8px";
+    retryBtn.style.cursor = "pointer";
+
+    retryBtn.addEventListener('click', () => {
+      // Reset quiz
+      currentIndex = 0;
+      correctAnswersCount = 0;
+      userAnswers.fill(null);
+      answeredCorrectly.fill(false);
+
+      prevBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      renderQuestion(currentIndex);
+      updateProgress();
+    });
+
+    scoreContainer.appendChild(document.createElement('br'));
+    scoreContainer.appendChild(retryBtn);
+  }
+}
+
+  // Certificate button click: navigate to javacertificate.html
+  certificateBtn.addEventListener('click', () => {
+    window.location.href = 'databasecertificate.html';
+  });
+
+  renderQuestion(currentIndex);
+  updateProgress();
+</script>
+</body>
+</html>

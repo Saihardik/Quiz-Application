@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Select Your Subject - KNOWpRO Quiz & Certification</title>
+<link rel="icon" href="projectlogo.jpg" type="image/x-icon" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Open+Sans&display=swap');
+
+  /* Reset */
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Open Sans', sans-serif;
+    background: linear-gradient(135deg, #4b6cb7, #182848);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  p.subtitle {
+    font-size: 1.1rem;
+    color: #cfd8dc;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+
+  .subjects-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap: 25px;
+    width: 100%;
+    max-width: 1000px;
+  }
+
+  .subject-card {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 25px 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+    text-align: center;
+    user-select: none;
+  }
+
+  .subject-card:hover {
+    background: #6dd5ed;
+    color: #000;
+    box-shadow: 0 12px 28px rgba(109, 213, 237, 0.6);
+    transform: translateY(-5px);
+  }
+
+  /* Responsive typography */
+  @media (max-width: 400px) {
+    h1 {
+      font-size: 2rem;
+    }
+
+    .subject-card {
+      font-size: 1rem;
+      padding: 20px 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <h1>Select Your Subject</h1>
+  <p class="subtitle">for Quiz and Certification</p>
+
+  <div class="subjects-container">
+    <div class="subject-card" tabindex="0">C Programming</div>
+    <div class="subject-card" tabindex="0">Basic of Computer Engineering</div>
+    <div class="subject-card" tabindex="0">Data Structures</div>
+    <div class="subject-card" tabindex="0">Operating Systems</div>
+    <div class="subject-card" tabindex="0">Database Management Systems</div>
+    <div class="subject-card" tabindex="0">Java</div>
+    <div class="subject-card" tabindex="0">Software Engineering</div>
+    <div class="subject-card" tabindex="0">Computer Networks and Cyber Security</div>
+    <div class="subject-card" tabindex="0">Web Technologies</div>
+    <div class="subject-card" tabindex="0">Android Programming</div>
+    <div class="subject-card" tabindex="0">Python</div>
+    <div class="subject-card" tabindex="0">Big Data and Cloud Computing</div>
+  </div>
+
+<script>
+  document.querySelectorAll('.subject-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const subject = card.textContent.trim();
+
+      if(subject === "Web Technologies") {
+        // Navigate to the Web Technologies Quiz page
+        window.location.href = 'web-technologies-quiz.html';
+      } else {
+        window.location.href = 'web-technologies-quiz.html';
+        // You can add navigation to other quizzes here
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

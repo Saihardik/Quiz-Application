@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Competition - Python</title>
+<link rel="icon" href="projectlogo.jpg" type="image/x-icon" />
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f9f9;
+    margin: 0; padding: 30px;
+    display: flex; justify-content: center;
+  }
+  .quiz-container {
+    max-width: 700px;
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #222;
+  }
+  .progress-bar {
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    height: 18px;
+  }
+  .progress {
+    background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+    width: 0%;
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+  #question {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: #333;
+    white-space: pre-line;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .option {
+    background: #f5f5f5;
+    border: 2px solid #ccc;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+  .option:hover:not(.disabled):not(.correct):not(.wrong) {
+    background: #e0f7fa;
+    border-color: #00bcd4;
+  }
+  .option.correct {
+    background-color: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+    cursor: default;
+  }
+  .option.wrong {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+    cursor: default;
+  }
+  .option.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: background-color 0.2s ease;
+  }
+  #prev-btn {
+    background-color: #f06292;
+    color: white;
+  }
+  #prev-btn:hover:enabled {
+    background-color: #ec407a;
+  }
+  #prev-btn:disabled {
+    background-color: #f9b8cc;
+    cursor: not-allowed;
+  }
+  #next-btn {
+    background-color: #42a5f5;
+    color: white;
+  }
+  #next-btn:hover:enabled {
+    background-color: #2196f3;
+  }
+  #next-btn:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #score-container {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #388e3c;
+  }
+
+  /* New button styles */
+  #certificate-btn {
+    background-color: #4caf50;
+    color: white;
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-block;
+    transition: background-color 0.3s ease;
+  }
+  #certificate-btn:hover {
+    background-color: #45a049;
+  }
+  /* Center the new button container */
+  .certificate-button-container {
+    text-align: center;
+    margin-top: 20px;
+    display: none; /* Hidden initially */
+  }
+</style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Competition - Python</h1>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="buttons">
+      <button id="prev-btn" disabled>Previous</button>
+      <button id="next-btn" disabled>Next</button>
+    </div>
+    <div id="score-container" style="display:none;"></div>
+
+    <!-- Certificate button container -->
+    <div class="certificate-button-container" id="certificate-container">
+      <button id="certificate-btn">Get Certificate</button>
+    </div>
+  </div>
+
+<script>
+  const quizData = [
+    { q: "Q1. Which of the following is a Python feature?", options: [
+      "Interpreted Language",
+      "Scalability",
+      "Object-Oriented",
+      "All the above"
+    ], answer: 3 },
+    { q: "Q2. What does IDLE stand for in Python?", options: [
+      "Interactive Development and Learning Environment",
+      "Integrated Development and Learning Environment",
+      "Interactive Debugging and Logging Extension",
+      "Integrated Debugging and Logging Engine"
+    ], answer: 1 },
+    { q: "Q3. Which of the following is NOT a numeric datatype in Python?", options: [
+      "int",
+      "float",
+      "string",
+      "complex"
+    ], answer: 2 },
+    { q: "Q4. ________ is used to perform operations on variables and values in Python.", options: [
+      "Operators",
+      "Datatypes",
+      "Comments",
+      "Input and Output Statements"
+    ], answer: 0 },
+    { q: "Q5. In Python logical operators are used to combine multiple conditions?", options: [
+      "True",
+      "False"
+    ], answer: 0 },
+    { q: `Q6. What will the following code print?
+x = 5
+if x < 3:
+    print("A")
+elif x == 3:
+    print("B")
+else:
+    print("C")`, options: [
+      "A",
+      "B",
+      "C",
+      "No output"
+    ], answer: 2 },
+    { q: `Q7. What’s the output of this snippet?
+for i in range(5):
+    if i == 3:
+        continue
+    print(i, end=" ")`, options: [
+      "0 1 2 3 4",
+      "0 1 2 4",
+      "0 1 2",
+      "SyntaxError"
+    ], answer: 2 },
+    { q: "Q8. Which loop in Python is guaranteed to execute at least once?", options: [
+      "for loop",
+      "while loop",
+      "Both for and while loops",
+      "None of the above"
+    ], answer: 1 },
+    { q: "Q9. _______ keyword is used to exit a loop prematurely in Python?", options: [
+      "continue",
+      "break",
+      "exit",
+      "stop"
+    ], answer: 1 },
+    { q: "Q10. In Python, the continue statement is used to exit a loop immediately, skipping the rest of the code inside the loop for the current iteration.", options: [
+      "True",
+      "False"
+    ], answer: 1 },
+    { q: "Q11. What keyword is used to define a function in Python?", options: [
+      "function",
+      "define",
+      "def",
+      "func"
+    ], answer: 2 },
+    { q: "Q12. What is the default return value of a function that does not explicitly return a value?", options: [
+      "None",
+      "0",
+      "False",
+      "undefined"
+    ], answer: 0 },
+    { q: "Q13. Which method is used to remove an element from a Python array by its value?", options: [
+      "pop()",
+      "remove()",
+      "delete()",
+      "discard()"
+    ], answer: 1 },
+    { q: "Q14. In Python, the ______ function is used to add an element to the end of a list?", options: [
+      "insert()",
+      "add()",
+      "append()",
+      "extend()"
+    ], answer: 2 },
+    { q: "Q15. In Python, the lambda function is used to define a small anonymous function.", options: [
+      "True",
+      "False"
+    ], answer: 0 },
+    { q: "Q16. Which of the following commands will create a list in Python?", options: [
+      "list1 = list()",
+      "list1 = []",
+      "list1 = list([1, 2, 3])",
+      "All of the above"
+    ], answer: 3 },
+    { q: "Q17. What will be the output of the following code?\nmy_list = ['a', 'b', 'c']\nprint(my_list[1])", options: [
+      "'a'",
+      "'b'",
+      "'c'",
+      "Error"
+    ], answer: 1 },
+    { q: "Q18. What happens when you attempt to add a duplicate element to a set in Python?", options: [
+      "The set will contain multiple instances of the duplicate element.",
+      "An error will be raised.",
+      "The set will remain unchanged.",
+      "The duplicate element will be added at the end of the set."
+    ], answer: 2 },
+    { q: "Q19. _______ of the following data types cannot be used as a dictionary key in Python?", options: [
+      "Integer",
+      "Tuple",
+      "List",
+      "String"
+    ], answer: 2 },
+    { q: "Q20. Tuples in Python are immutable, meaning once they are created, you cannot change, add, or remove their elements?", options: [
+      "True",
+      "False"
+    ], answer: 0 },
+  ];
+
+  const questionEl = document.getElementById('question');
+  const optionsEl = document.getElementById('options');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const progressEl = document.getElementById('progress');
+  const scoreContainer = document.getElementById('score-container');
+  const certificateContainer = document.getElementById('certificate-container');
+  const certificateBtn = document.getElementById('certificate-btn');
+
+  let currentIndex = 0;
+  let correctAnswersCount = 0;
+
+  const userAnswers = new Array(quizData.length).fill(null);
+  const answeredCorrectly = new Array(quizData.length).fill(false);
+
+  function renderQuestion(index) {
+    const qData = quizData[index];
+    questionEl.textContent = qData.q;
+
+    optionsEl.innerHTML = '';
+
+    let multiAnswer = Array.isArray(qData.answer);
+
+    qData.options.forEach((opt, i) => {
+      const optDiv = document.createElement('div');
+      optDiv.classList.add('option');
+      optDiv.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
+      optDiv.dataset.index = i;
+
+      if (userAnswers[index] !== null) {
+        optDiv.classList.add('disabled');
+        if (multiAnswer) {
+          if (qData.answer.includes(i)) optDiv.classList.add('correct');
+          if (userAnswers[index].includes(i) && !qData.answer.includes(i)) optDiv.classList.add('wrong');
+        } else {
+          if (i === qData.answer) optDiv.classList.add('correct');
+          if (i === userAnswers[index] && i !== qData.answer) optDiv.classList.add('wrong');
+        }
+      } else {
+        optDiv.addEventListener('click', () => {
+          if (!multiAnswer) {
+            [...optionsEl.children].forEach(o => {
+              o.classList.add('disabled');
+              o.style.pointerEvents = 'none';
+            });
+
+            userAnswers[index] = i;
+
+            if (i === qData.answer) {
+              optDiv.classList.add('correct');
+              if (!answeredCorrectly[index]) {
+                answeredCorrectly[index] = true;
+                correctAnswersCount++;
+                updateProgress();
+              }
+            } else {
+              optDiv.classList.add('wrong');
+              answeredCorrectly[index] = false;
+            }
+            nextBtn.disabled = false;
+          } else {
+            if (!userAnswers[index]) userAnswers[index] = [];
+            const pos = userAnswers[index].indexOf(i);
+            if (pos === -1) {
+              userAnswers[index].push(i);
+              optDiv.classList.add('selected');
+            } else {
+              userAnswers[index].splice(pos, 1);
+              optDiv.classList.remove('selected');
+            }
+            nextBtn.disabled = userAnswers[index].length === 0;
+          }
+        });
+      }
+      optionsEl.appendChild(optDiv);
+    });
+
+    prevBtn.disabled = index === 0;
+
+    if (userAnswers[index] !== null) {
+      nextBtn.disabled = false;
+    } else {
+      nextBtn.disabled = true;
+    }
+
+    scoreContainer.style.display = 'none';
+    certificateContainer.style.display = 'none';  // hide cert button on questions
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion(currentIndex);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    const qData = quizData[currentIndex];
+    if (Array.isArray(qData.answer) && userAnswers[currentIndex] !== null) {
+      let userAnsSorted = [...userAnswers[currentIndex]].sort();
+      let correctAnsSorted = [...qData.answer].sort();
+      let isCorrect = userAnsSorted.length === correctAnsSorted.length && userAnsSorted.every((v, i) => v === correctAnsSorted[i]);
+      if (isCorrect && !answeredCorrectly[currentIndex]) {
+        answeredCorrectly[currentIndex] = true;
+        correctAnswersCount++;
+        updateProgress();
+      } else if (!isCorrect) {
+        answeredCorrectly[currentIndex] = false;
+      }
+    }
+
+    if (currentIndex < quizData.length - 1) {
+      currentIndex++;
+      renderQuestion(currentIndex);
+    } else {
+      showScore();
+    }
+  });
+
+  function updateProgress() {
+    const percent = (correctAnswersCount / quizData.length) * 100;
+    progressEl.style.width = percent + '%';
+  }
+
+ function showScore() {
+  questionEl.textContent = "Quiz Completed!";
+  optionsEl.innerHTML = '';
+  prevBtn.style.display = 'none';
+  nextBtn.style.display = 'none';
+  progressEl.style.width = '100%';
+
+  scoreContainer.textContent = `Your Total Score: ${correctAnswersCount} / ${quizData.length}`;
+  scoreContainer.style.display = 'block';
+
+  if (correctAnswersCount >= 15) {
+    // Pass → show certificate button
+    certificateContainer.style.display = 'block';
+  } else {
+    // Fail → show retry option
+    scoreContainer.innerHTML += `<span style="color:red; font-weight:bold;">❌ Failed! Please try again.</span>`;
+
+    
+    const retryBtn = document.createElement('button');
+    retryBtn.textContent = "Retry Quiz";
+    retryBtn.style.backgroundColor = "#f06292";
+    retryBtn.style.color = "white";
+    retryBtn.style.marginTop = "15px";
+    retryBtn.style.padding = "12px 30px";
+    retryBtn.style.fontSize = "1rem";
+    retryBtn.style.fontWeight = "600";
+    retryBtn.style.border = "none";
+    retryBtn.style.borderRadius = "8px";
+    retryBtn.style.cursor = "pointer";
+
+    retryBtn.addEventListener('click', () => {
+      // Reset quiz
+      currentIndex = 0;
+      correctAnswersCount = 0;
+      userAnswers.fill(null);
+      answeredCorrectly.fill(false);
+
+      prevBtn.style.display = 'inline-block';
+      nextBtn.style.display = 'inline-block';
+      renderQuestion(currentIndex);
+      updateProgress();
+    });
+
+    scoreContainer.appendChild(document.createElement('br'));
+    scoreContainer.appendChild(retryBtn);
+  }
+}
+certificateBtn.addEventListener('click', () => {
+    window.location.href = 'pythoncertificate.html';
+  });
+  renderQuestion(currentIndex);
+  updateProgress();
+</script>
+</body>
+</html>
